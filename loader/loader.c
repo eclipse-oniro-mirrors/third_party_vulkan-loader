@@ -3134,6 +3134,16 @@ VkResult read_data_files_in_search_paths(const struct loader_instance *inst, enu
     size_t rel_size = 0;                   // unused in windows, dont declare so no compiler warnings are generated
 #endif
 
+#if defined(__OHOS__)
+    char *debug_layer_name = NULL;
+    char *debug_hap_name = NULL;
+    char *system_debug_hap_name = NULL;
+    char *debug_layer_json_path = NULL;
+    bool use_system_layer = false;
+    bool currentProcessEnableDebugLayer = false;
+    bool debug_layer_use_heap = false;
+#endif
+
 #if defined(_WIN32)
     char *package_path = NULL;
 #elif COMMON_UNIX_PLATFORMS
@@ -3202,18 +3212,14 @@ VkResult read_data_files_in_search_paths(const struct loader_instance *inst, enu
     }
 
 #if defined(__OHOS__)
-    char *debug_layer_name = loader_secure_getenv("debug.graphic.debug_layer", inst); // squid squidsubcapture
-    char *debug_hap_name = loader_secure_getenv("debug.graphic.debug_hap", inst);
-    char *system_debug_hap_name = loader_secure_getenv("debug.graphic.system_layer_flag", inst);
-    char *debug_layer_json_path = NULL;
-    bool use_system_layer = false;
+    debug_layer_name = loader_secure_getenv("debug.graphic.debug_layer", inst); // squid squidsubcapture
+    debug_hap_name = loader_secure_getenv("debug.graphic.debug_hap", inst);
+    system_debug_hap_name = loader_secure_getenv("debug.graphic.system_layer_flag", inst);
     if (NULL != system_debug_hap_name && '\0' != system_debug_hap_name[0]) {
         if (strcmp(system_debug_hap_name, "1") == 0) {
             use_system_layer = true;
         }
     }
-    bool currentProcessEnableDebugLayer = false;
-    bool debug_layer_use_heap = false;
     if (NULL != debug_layer_name && '\0' != debug_layer_name[0] && InitBundleInfo(debug_hap_name)) {
         currentProcessEnableDebugLayer = true;
         const char default_json_path[] = "/data/storage/el2/base/haps/entry/files/";
@@ -3540,8 +3546,8 @@ out:
     loader_free_getenv(home, inst);
     loader_instance_heap_free(inst, default_data_home);
     loader_instance_heap_free(inst, default_config_home);
-#elif defined(__OHOS__)
-    if(currentProcessEnableDebugLayer){
+#if defined(__OHOS__)
+    if (currentProcessEnableDebugLayer) {
         if (debug_layer_use_heap) {
             loader_instance_heap_free(inst, debug_layer_json_path);
         } else {
@@ -3550,6 +3556,8 @@ out:
     }
     loader_free_getenv(debug_layer_name, inst);
     loader_free_getenv(debug_hap_name, inst);
+    loader_free_getenv(system_debug_hap_name, inst);
+#endif
 #else
 #warning read_data_files_in_search_paths unsupported platform
 #endif

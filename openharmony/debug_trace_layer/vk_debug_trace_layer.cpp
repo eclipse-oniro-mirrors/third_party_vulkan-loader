@@ -173,7 +173,8 @@ VKAPI_ATTR VkResult VKAPI_CALL CreateDevice(VkPhysicalDevice physicalDevice, con
         return result;
     }
 
-    LayerData* deviceData = GetLayerData(GetDispatchKey(*pDevice));
+    DispatchKey deviceKey = GetDispatchKey(*pDevice);
+    LayerData* deviceData = GetLayerData(deviceKey);
     deviceData->device = *pDevice;
     deviceData->instance = physicalDeviceData->instance;
     deviceData->deviceDispatchTable = std::make_unique<VkLayerDispatchTable>();
@@ -181,6 +182,9 @@ VKAPI_ATTR VkResult VKAPI_CALL CreateDevice(VkPhysicalDevice physicalDevice, con
 
     VkLayerDeviceCreateInfo* callbackInfo = GetChainInfo(pCreateInfo, VK_LOADER_DATA_CALLBACK);
     if (callbackInfo == nullptr || callbackInfo->u.pfnSetDeviceLoaderData == nullptr) {
+        deviceData->deviceDispatchTable->DestroyDevice(*pDevice, pAllocator);
+        FreeLayerData(deviceKey);
+        *pDevice = VK_NULL_HANDLE;
         return VK_ERROR_INITIALIZATION_FAILED;
     }
     deviceData->fpSetDeviceLoaderData = callbackInfo->u.pfnSetDeviceLoaderData;
