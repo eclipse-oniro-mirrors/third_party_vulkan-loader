@@ -3135,7 +3135,6 @@ VkResult read_data_files_in_search_paths(const struct loader_instance *inst, enu
 #endif
 
 #if defined(__OHOS__)
-    // Declared before any goto out so the cleanup path always sees initialized values.
     char *debug_layer_name = NULL;
     char *debug_hap_name = NULL;
     char *system_debug_hap_name = NULL;
