@@ -3245,7 +3245,7 @@ VkResult read_data_files_in_search_paths(const struct loader_instance *inst, enu
                 strncpy(debug_layer_json_path, default_json_path, debug_layer_json_path_len);
             }
             strncat(debug_layer_json_path, debug_layer_name, debug_layer_json_path_len);
-            strncat(debug_layer_json_path, json_suffix, debug_layer_json_path_len);  
+            strncat(debug_layer_json_path, json_suffix, debug_layer_json_path_len);
         }
         loader_log(inst, VULKAN_LOADER_DEBUG_BIT, 0, "OHOS:: debug_layer_json_path: %s", debug_layer_json_path);
     }
