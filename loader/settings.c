@@ -230,15 +230,19 @@ VkResult check_if_settings_path_exists(const struct loader_instance* inst, const
     return VK_SUCCESS;
 }
 VkResult get_unix_settings_path(const struct loader_instance* inst, char** settings_file_path) {
-    VkResult res =
-        check_if_settings_path_exists(inst, loader_secure_getenv("HOME", inst),
-                                      "/.local/share/vulkan/loader_settings.d/" VK_LOADER_SETTINGS_FILENAME, settings_file_path);
+    char* home = loader_secure_getenv("HOME", inst);
+    VkResult res = check_if_settings_path_exists(inst, home,
+                                                 "/.local/share/vulkan/loader_settings.d/" VK_LOADER_SETTINGS_FILENAME,
+                                                 settings_file_path);
+    loader_free_getenv(home, inst);
     if (res == VK_SUCCESS) {
         return res;
     }
     // If HOME isn't set, fallback to XDG_DATA_HOME
-    res = check_if_settings_path_exists(inst, loader_secure_getenv("XDG_DATA_HOME", inst),
+    char* xdg_data_home = loader_secure_getenv("XDG_DATA_HOME", inst);
+    res = check_if_settings_path_exists(inst, xdg_data_home,
                                         "/vulkan/loader_settings.d/" VK_LOADER_SETTINGS_FILENAME, settings_file_path);
+    loader_free_getenv(xdg_data_home, inst);
     if (res == VK_SUCCESS) {
         return res;
     }
@@ -864,5 +868,6 @@ VkResult enable_correct_layers_from_settings(const struct loader_instance* inst,
         }
     }
 out:
+    loader_free_getenv(vk_instance_layers_env, inst);
     return res;
 }

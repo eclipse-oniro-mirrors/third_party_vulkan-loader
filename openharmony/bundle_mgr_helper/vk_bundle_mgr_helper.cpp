@@ -23,6 +23,7 @@
 extern "C" {
     void *loader_instance_heap_calloc(const struct loader_instance *instance,
                                       size_t size, VkSystemAllocationScope allocation_scope);
+    void loader_instance_heap_free(const struct loader_instance *instance, void *pMemory);
 }
 constexpr const char *DEBUG_SANDBOX_DIR = "/data/storage/el1/bundle/";
 
@@ -84,6 +85,7 @@ char* GetDebugLayerLibPath(const struct loader_instance *inst, VkSystemAllocatio
     }
     if (memcpy_s(libPath, len, fullPath, len) != EOK) {
         VKHILOGE("memcpy_s libPath fail, fullPath: %{public}s", fullPath);
+        loader_instance_heap_free(inst, libPath);
         return NULL;
     }
     VKHILOGD("GetDebugLayerLibPath(): the libPath is %{public}s", libPath);
