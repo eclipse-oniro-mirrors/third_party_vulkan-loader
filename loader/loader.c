@@ -3245,7 +3245,7 @@ VkResult read_data_files_in_search_paths(const struct loader_instance *inst, enu
                 strncpy(debug_layer_json_path, default_json_path, debug_layer_json_path_len);
             }
             strncat(debug_layer_json_path, debug_layer_name, debug_layer_json_path_len);
-            strncat(debug_layer_json_path, json_suffix, debug_layer_json_path_len);                    
+            strncat(debug_layer_json_path, json_suffix, debug_layer_json_path_len);  
         }
         loader_log(inst, VULKAN_LOADER_DEBUG_BIT, 0, "OHOS:: debug_layer_json_path: %s", debug_layer_json_path);
     }
@@ -4410,7 +4410,7 @@ loader_platform_dl_handle loader_open_layer_file(const struct loader_instance *i
     if (NULL != debug_layer_name && '\0' != debug_layer_name[0] && InitBundleInfo(debug_hap_name)) {
         const char lib_prefix[] = "lib";
         const char so_suffix[] = ".so";
-        
+
         size_t totalLen = strlen(debug_layer_name) + strlen(lib_prefix) + strlen(so_suffix) + 1;
         char* layerSoName = loader_instance_heap_calloc(inst, totalLen, VK_SYSTEM_ALLOCATION_SCOPE_COMMAND);
         if (layerSoName == NULL) {
